@@ -5,21 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YR Ent. OFFICIAL · 초등 역사·수학 퀴즈 어드벤처</title>
   <!-- ONEstore H5 SDK v1.2.0 (원스토어 Web 상품 연동) -->
-  <script type="module">
-    import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
-    try {
-      const sdk = createSDK();
+  <link rel="modulepreload" href="https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js" />
+  <script>
+    // 본문(문제 데이터 등) 파싱을 기다리지 않고 SDK 초기화를 먼저 시작한다.
+    // type="module" 스크립트는 문서 파싱이 끝난 뒤에야 실행되므로,
+    // 큰 인라인 데이터가 있는 이 페이지에서는 동적 import로 앞당긴다.
+    window.__onestoreInit = function (createSDK) {
+      var sdk = createSDK();
       window.__onestoreSdk = sdk;
       sdk.on("pause", function () {});
       sdk.on("resume", function () {});
       sdk.on("exit", function () {});
       sdk.initializeAsync().then(function (info) {
         window.__onestoreInfo = info;
-        if (info && info.err) return; // 일반 브라우저 등 미지원 환경: 게임 그대로 진행
+        if (info && info.err) return;
         try { sdk.setLoadingProgress(100); } catch (e) {}
         return sdk.startGameAsync();
       }).catch(function (e) { console.warn("ONEstore SDK init", e && e.reason); });
-      // placementId 발급 후 호출: window.onestoreShowInterstitial("발급받은ID")
       window.onestoreShowInterstitial = function (placementId) {
         if (!placementId || !sdk.ads.isSupported("interstitial")) return Promise.resolve({status:"failed",reason:"platform_not_supported"});
         return sdk.ads.showInterstitialAsync({ placementId: placementId });
@@ -29,7 +31,20 @@
         var requestId = "req-" + Date.now() + "-" + Math.random().toString(36).slice(2,10);
         return sdk.ads.showRewardedAsync({ placementId: placementId, requestId: requestId });
       };
-    } catch (e) { console.warn("ONEstore SDK load", e); }
+    };
+    window.__onestoreBoot = import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js")
+      .then(function (m) { window.__onestoreInit(m.createSDK); });
+  </script>
+  <script type="module">
+    import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+    // 위 동적 import가 실패한 경우에만 공식 모듈 방식으로 재시도한다.
+    if (window.__onestoreBoot) {
+      window.__onestoreBoot.catch(function () {
+        try { window.__onestoreInit(createSDK); } catch (e) { console.warn("ONEstore SDK load", e); }
+      });
+    } else {
+      try { window.__onestoreInit(createSDK); } catch (e) { console.warn("ONEstore SDK load", e); }
+    }
   </script>
 
   <meta name="description" content="귀여운 캐릭터 토리·모모와 함께 푸는 초등 4학년 한국사·세계사 200문항 및 초등 3·4·5학년 수학 120문항 20초 타임어택 퀴즈 앱" />
