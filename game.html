@@ -4,6 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>YR Ent. 동물레이스 사다리게임</title>
+  <!-- ONEstore H5 SDK v1.2.0 (원스토어 Web 상품 연동) -->
+  <script type="module">
+    import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+    try {
+      const sdk = createSDK();
+      window.__onestoreSdk = sdk;
+      sdk.on("pause", function () {});
+      sdk.on("resume", function () {});
+      sdk.on("exit", function () {});
+      sdk.initializeAsync().then(function (info) {
+        window.__onestoreInfo = info;
+        if (info && info.err) return; // 일반 브라우저 등 미지원 환경: 게임 그대로 진행
+        try { sdk.setLoadingProgress(100); } catch (e) {}
+        return sdk.startGameAsync();
+      }).catch(function (e) { console.warn("ONEstore SDK init", e && e.reason); });
+      // placementId 발급 후 호출: window.onestoreShowInterstitial("발급받은ID")
+      window.onestoreShowInterstitial = function (placementId) {
+        if (!placementId || !sdk.ads.isSupported("interstitial")) return Promise.resolve({status:"failed",reason:"platform_not_supported"});
+        return sdk.ads.showInterstitialAsync({ placementId: placementId });
+      };
+      window.onestoreShowRewarded = function (placementId) {
+        if (!placementId || !sdk.ads.isSupported("rewarded")) return Promise.resolve({status:"failed",reason:"platform_not_supported"});
+        var requestId = "req-" + Date.now() + "-" + Math.random().toString(36).slice(2,10);
+        return sdk.ads.showRewardedAsync({ placementId: placementId, requestId: requestId });
+      };
+    } catch (e) { console.warn("ONEstore SDK load", e); }
+  </script>
+
   <meta name="author" content="indon.jung" />
   <meta name="description" content="최대 30인 동시 레이스! 랜덤 뽑기·몰아주기·가로줄 추가·위치이동 장애물을 지원하는 YR Ent. 동물레이스 사다리게임" />
   <meta property="og:type" content="website" />
