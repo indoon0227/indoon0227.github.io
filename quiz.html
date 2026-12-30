@@ -4,6 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YR Ent. OFFICIAL · 초등 역사·수학 퀴즈 어드벤처</title>
+  <!-- ONEstore H5 SDK v1.2.0 (원스토어 Web 상품 연동) -->
+  <script type="module">
+    import { createSDK } from "https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js";
+    try {
+      const sdk = createSDK();
+      window.__onestoreSdk = sdk;
+      sdk.on("pause", function () {});
+      sdk.on("resume", function () {});
+      sdk.on("exit", function () {});
+      sdk.initializeAsync().then(function (info) {
+        window.__onestoreInfo = info;
+        if (info && info.err) return; // 일반 브라우저 등 미지원 환경: 게임 그대로 진행
+        try { sdk.setLoadingProgress(100); } catch (e) {}
+        return sdk.startGameAsync();
+      }).catch(function (e) { console.warn("ONEstore SDK init", e && e.reason); });
+      // placementId 발급 후 호출: window.onestoreShowInterstitial("발급받은ID")
+      window.onestoreShowInterstitial = function (placementId) {
+        if (!placementId || !sdk.ads.isSupported("interstitial")) return Promise.resolve({status:"failed",reason:"platform_not_supported"});
+        return sdk.ads.showInterstitialAsync({ placementId: placementId });
+      };
+      window.onestoreShowRewarded = function (placementId) {
+        if (!placementId || !sdk.ads.isSupported("rewarded")) return Promise.resolve({status:"failed",reason:"platform_not_supported"});
+        var requestId = "req-" + Date.now() + "-" + Math.random().toString(36).slice(2,10);
+        return sdk.ads.showRewardedAsync({ placementId: placementId, requestId: requestId });
+      };
+    } catch (e) { console.warn("ONEstore SDK load", e); }
+  </script>
+
   <meta name="description" content="귀여운 캐릭터 토리·모모와 함께 푸는 초등 4학년 한국사·세계사 200문항 및 초등 3·4·5학년 수학 120문항 20초 타임어택 퀴즈 앱" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
